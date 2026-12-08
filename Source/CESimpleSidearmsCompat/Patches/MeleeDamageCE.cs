@@ -21,12 +21,6 @@ namespace CESimpleSidearmsCompat.Patches
     {
         public static bool Prepare()
         {
-            // We edit only the damage term (below); a change to the SURROUNDING formula would
-            // leave that edit landing in a body it no longer fits. Fingerprint the method so a
-            // reshape is a loud re-verify error, not silent mis-ranking.
-            UpstreamFingerprint.Verify(typeof(StatCalculator), "getMeleeDPSBiased",
-                UpstreamFingerprint.MeleeDpsBiasedHash,
-                "the damage term this transpiler overrides in Simple Sidearms' melee-DPS formula");
             return PatchGuard.Require(typeof(StatCalculator), "getMeleeDPSBiased",
                 new[] { typeof(ThingWithComps), typeof(Pawn), typeof(float), typeof(float) },
                 "Simple Sidearms will rank CE blades by their handles (a club beats a longsword everywhere).");

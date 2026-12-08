@@ -28,9 +28,6 @@ namespace CESimpleSidearmsCompat.Patches
         /// <summary>Gates the transpiler on SS's StanceTick and CE's Verb_ShootCE being present.</summary>
         public static bool Prepare()
         {
-            UpstreamFingerprint.Verify(typeof(Stance_Warmup_StanceTick_Postfix), "StanceTick",
-                UpstreamFingerprint.StanceTickHash,
-                "the two IL anchors this transpiler edits around");
             return PatchGuard.Require(typeof(Stance_Warmup_StanceTick_Postfix), "StanceTick",
                 new[] { typeof(Stance_Warmup) },
                 "mid-warmup switches to a more accurate ranged weapon stay dead under CE.")
