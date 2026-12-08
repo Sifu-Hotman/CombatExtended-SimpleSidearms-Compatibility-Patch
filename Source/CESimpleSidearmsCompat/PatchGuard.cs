@@ -46,63 +46,6 @@ namespace CESimpleSidearmsCompat
     }
 
     /// <summary>
-    /// Hashes an upstream method's IL so a shape change we depend on beyond what our anchors see
-    /// (a reshaped body a transpiler would mis-edit) becomes a loud re-verify error at load, not
-    /// silent wrong behavior. To bake a hash: set it to "" - Verify then logs the computed value
-    /// ("bake me") - run once, paste it in.
-    /// </summary>
-    internal static class UpstreamFingerprint
-    {
-        // Baked against SS v1.6 - re-harvest on upstream updates.
-        internal const string StanceTickHash = "93dde9eafa5069a4";
-
-        // Baked against SS v1.6 - re-harvest on upstream updates.
-        internal const string MeleeDpsBiasedHash = "9eb4ccaa82b9c104";
-
-        internal static void Verify(Type type, string method, string expected, string protects)
-        {
-            try
-            {
-                var mb = AccessTools.Method(type, method);
-                if (mb == null)
-                {
-                    Log.Error($"{PatchGuard.LogPrefix}{type.Name}.{method} not found - {protects} "
-                              + "cannot be verified against upstream.");
-                    return;
-                }
-                ulong hash = 14695981039346656037UL; // FNV-1a
-                foreach (var instruction in HarmonyLib.PatchProcessor.GetOriginalInstructions(mb))
-                {
-                    // Invariant formatting.
-                    string token = instruction.opcode.Name
-                        + (instruction.operand is IFormattable formattable
-                            ? formattable.ToString(null, System.Globalization.CultureInfo.InvariantCulture)
-                            : instruction.operand?.ToString() ?? "");
-                    foreach (char c in token)
-                    {
-                        hash = (hash ^ c) * 1099511628211UL;
-                    }
-                }
-                string computed = hash.ToString("x16");
-                if (string.IsNullOrEmpty(expected))
-                {
-                    Log.Message($"{PatchGuard.LogPrefix}FINGERPRINT {type.Name}.{method} = {computed} (bake me)");
-                    return;
-                }
-                if (computed != expected)
-                {
-                    Log.Error($"{PatchGuard.LogPrefix}{type.Name}.{method} changed shape upstream "
-                              + $"(fingerprint {computed}, expected {expected}) - re-verify {protects}.");
-                }
-            }
-            catch (Exception e)
-            {
-                Log.Warning($"{PatchGuard.LogPrefix}Fingerprint check for {type.Name}.{method} failed to run: " + e.Message);
-            }
-        }
-    }
-
-    /// <summary>
     /// SS enum values.
     /// </summary>
     internal static class SSEnums
